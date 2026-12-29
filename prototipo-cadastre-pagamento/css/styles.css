@@ -26,7 +26,7 @@ button { cursor: pointer; }
 .question + .question { margin-top: 32px; }
 .question__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 .question__title { margin: 0; font-size: 16px; font-weight: 700; }
-.link { flex: none; justify-self: start; padding: 0; border: 0; background: none; color: var(--color-brand-secondary-darkest); font-size: 16px; font-weight: 500; line-height: var(--line-height-tight); text-decoration: underline; text-underline-offset: 3px; position: relative; }
+.link { flex: none; justify-self: start; text-align: left; padding: 0; border: 0; background: none; color: var(--color-brand-secondary-darkest); font-size: 16px; font-weight: 500; line-height: var(--line-height-tight); text-decoration: underline; text-underline-offset: 3px; position: relative; }
 .link::after { content: ""; position: absolute; inset: -12px -8px -10px; } /* área de toque */
 
 /* ---------- Opções (radio nativo) ---------- */
@@ -75,6 +75,7 @@ input:checked + .radio::after { transform: none; }
 .box__title { margin: 0; font-size: 16px; font-weight: 500; }
 .box__title--strong { font-weight: 700; }
 .box__text { margin: 0; font-size: 14px; color: var(--color-neutral-dark); }
+.box__text, .summary dd { overflow-wrap: anywhere; }
 .box__text--note { font-size: 12px; margin-top: 4px; }
 .bills { margin: 4px 0 0; display: grid; gap: 8px; }
 .bills > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
@@ -115,6 +116,7 @@ input:checked + .radio::after { transform: none; }
   .bills { grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .bills > div { display: grid; justify-content: start; gap: 4px; }
   .box__text--note { font-size: 14px; }
+  .box__field { width: 396px; max-width: 100%; }
   .summary { grid-template-columns: repeat(3, 1fr); }
   .btn { justify-self: end; min-width: 200px; }
 }

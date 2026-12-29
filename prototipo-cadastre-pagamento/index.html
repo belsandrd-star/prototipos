@@ -28,6 +28,7 @@
   <button type="button" data-scenario="inicial">Inicial, sem nada marcado</button>
   <button type="button" data-scenario="debito">Débito e correio</button>
   <button type="button" data-scenario="boleto">Boleto e e-mail</button>
+  <button type="button" data-scenario="outro-email">Boleto e outro e-mail</button>
 </aside>
 
 <main class="checkout">
@@ -76,6 +77,15 @@
           <label class="option"><input type="radio" name="recebimento" value="correio"><span class="radio" aria-hidden="true"></span>
             <span class="option__text"><span class="option__title">Por correio</span><span class="option__detail">R$ 5,00 a mais por mês</span></span></label>
         </div>
+        <div class="reveal" id="reveal-email" inert><div class="reveal__inner"><div class="box">
+          <p class="box__title" id="email-titulo">Envio para o seu e-mail</p>
+          <p class="box__text" id="email-atual">nome@exemplo.com</p>
+          <div class="field-wrap box__field" id="email-campo" hidden><div class="field">
+            <label class="field__label" for="email">E-mail para receber a fatura</label>
+            <input id="email" type="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="120" aria-describedby="email-erro">
+          </div><p class="field-error" id="email-erro" role="alert"></p></div>
+          <button class="link" type="button" id="email-trocar">Usar outro e-mail</button>
+        </div></div></div>
         <div class="reveal" id="reveal-endereco" inert><div class="reveal__inner"><div class="box">
           <p class="box__title">Entrega no endereço de instalação</p>
           <p class="box__text">Rua das Flores, 100, Centro - Cidade Exemplo - 00000-000</p>

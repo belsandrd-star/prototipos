@@ -5,11 +5,14 @@
     inicial: {},
     debito: { pagamento: 'debito', dia: '20', recebimento: 'correio' },
     boleto: { pagamento: 'boleto', dia: '20', recebimento: 'email' },
+    'outro-email': { pagamento: 'boleto', dia: '20', recebimento: 'email' },
   };
   const $ = (id) => document.getElementById(id);
   const form = $('step');
   const banco = $('banco'), agencia = $('agencia'), conta = $('conta'), digito = $('digito');
   const inputs = [agencia, conta, digito];
+  const email = $('email'), EMAIL_DADOS = 'nome@exemplo.com'; // vem da etapa de dados pessoais
+  let outroEmail = false;
 
   $('days').innerHTML = DIAS.map((d) =>
     `<label class="option option--day"><input type="radio" name="dia" value="${d}"><span class="radio" aria-hidden="true"></span><span class="option__title">Dia ${d}</span></label>`).join('');
@@ -31,31 +34,51 @@
     return Boolean(banco.value) && agencia.value.length === 4 && conta.value.length > 0 && digito.value.length === 1;
   }
 
+  const emailValido = () => !outroEmail || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+
   function update() {
     const pagamento = value('pagamento'), dia = value('dia'), recebimento = value('recebimento');
     reveal('reveal-conta', pagamento === 'debito');
+    reveal('reveal-email', recebimento === 'email');
     reveal('reveal-endereco', recebimento === 'correio');
     reveal('reveal-faturas', Boolean(dia));
-    $('avancar').disabled = !(pagamento && dia && recebimento && (pagamento !== 'debito' || contaValida()));
+    $('avancar').disabled = !(pagamento && dia && recebimento && (pagamento !== 'debito' || contaValida()) && (recebimento !== 'email' || emailValido()));
   }
 
   /* ---------- Campos: o erro só aparece ao sair do campo ---------- */
-  function setError(message) {
-    agencia.closest('.field').classList.toggle('is-error', Boolean(message));
-    agencia.setAttribute('aria-invalid', String(Boolean(message)));
-    $('agencia-erro').textContent = message;
+  function setError(el, message) {
+    el.closest('.field').classList.toggle('is-error', Boolean(message));
+    el.setAttribute('aria-invalid', String(Boolean(message)));
+    $(`${el.id}-erro`).textContent = message;
   }
   const syncLabel = (el) => el.closest('.field').classList.toggle('is-filled', Boolean(el.value));
 
   inputs.forEach((el) => el.addEventListener('input', () => {
     el.value = el === digito ? el.value.replace(/[^0-9a-z]/gi, '').toUpperCase() : el.value.replace(/\D/g, '');
     syncLabel(el);
-    if (el === agencia) setError('');
+    if (el === agencia) setError(agencia, '');
     update();
   }));
   agencia.addEventListener('blur', () => {
-    if (agencia.value && agencia.value.length < 4) setError('Digite os 4 números da agência.');
+    if (agencia.value && agencia.value.length < 4) setError(agencia, 'Digite os 4 números da agência.');
   });
+  email.addEventListener('input', () => { syncLabel(email); setError(email, ''); update(); });
+  email.addEventListener('blur', () => {
+    if (outroEmail && email.value && !emailValido()) setError(email, 'Digite um e-mail completo, como nome@exemplo.com.');
+  });
+
+  /* ---------- E-mail da fatura: o dos dados pessoais ou outro ---------- */
+  function usarOutroEmail(on) {
+    outroEmail = on;
+    $('email-titulo').textContent = on ? 'Envio para outro e-mail' : 'Envio para o seu e-mail';
+    $('email-atual').hidden = on;
+    $('email-campo').hidden = !on;
+    $('email-trocar').textContent = on ? 'Usar o e-mail dos dados pessoais' : 'Usar outro e-mail';
+    setError(email, '');
+    update();
+  }
+  $('email-trocar').addEventListener('mousedown', (e) => e.preventDefault()); // não acusar erro ao desistir da troca
+  $('email-trocar').addEventListener('click', () => { usarOutroEmail(!outroEmail); if (outroEmail) email.focus(); });
   form.addEventListener('change', update);
 
   /* ---------- Avançar e editar ---------- */
@@ -64,12 +87,13 @@
     $('step-summary').hidden = !done;
     $('avancar').hidden = done;
   }
+  $('email-atual').textContent = EMAIL_DADOS;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if ($('avancar').disabled || $('avancar').hidden) return;
     $('sum-pagamento').textContent = value('pagamento') === 'debito' ? `Débito em conta, ${banco.value}` : 'Boleto bancário';
     $('sum-dia').textContent = `Dia ${value('dia')}`;
-    $('sum-recebimento').textContent = value('recebimento') === 'email' ? 'Por e-mail' : 'Por correio';
+    $('sum-recebimento').textContent = value('recebimento') === 'email' ? `Por e-mail, ${outroEmail ? email.value.trim() : EMAIL_DADOS}` : 'Por correio';
     showSummary(true);
     $('step-title').focus();
     window.scrollTo({ top: 0 });
@@ -91,8 +115,9 @@
   function apply(name) {
     const s = SCENARIOS[name] || SCENARIOS.inicial;
     form.reset();
-    inputs.forEach(syncLabel);
-    setError('');
+    [...inputs, email].forEach(syncLabel);
+    setError(agencia, '');
+    usarOutroEmail(name === 'outro-email');
     Object.entries(s).forEach(([k, v]) => { form.querySelector(`input[name="${k}"][value="${v}"]`).checked = true; });
     panel.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scenario === name)));
     showSummary(false);
