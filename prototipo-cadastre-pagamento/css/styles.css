@@ -109,7 +109,7 @@ input:checked + .radio::after { transform: none; }
   .checkout { padding-top: 40px; }
   .step { padding-bottom: 24px; }
   .options { grid-template-columns: 1fr 1fr; gap: 16px; }
-  .days { grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  .days { grid-template-columns: repeat(5, 1fr); gap: 16px; }
   .account { grid-template-columns: 1fr 1fr; gap: 16px; }
   .account__number { grid-column: 1 / -1; grid-template-columns: 1fr 112px; gap: 16px; }
   .bills { grid-template-columns: repeat(3, 1fr); gap: 16px; }
