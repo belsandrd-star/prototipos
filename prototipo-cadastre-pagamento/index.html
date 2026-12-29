@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Cadastre seu pagamento — protótipo navegável</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-bill" viewBox="0 0 24 24"><path fill="currentColor" d="M5.22754 4.18895C5.10174 4.34171 5 4.58591 5 4.88889V18.1111C5 18.4141 5.10174 18.6583 5.22754 18.8111C5.35162 18.9617 5.47249 19 5.55556 19H11.875C12.4273 19 12.875 19.4477 12.875 20C12.875 20.5523 12.4273 21 11.875 21H5.55556C3.9713 21 3 19.5162 3 18.1111V4.88889C3 3.4838 3.9713 2 5.55556 2H16.4444C18.0287 2 19 3.4838 19 4.88889V7.5C19 8.05228 18.5523 8.5 18 8.5C17.4477 8.5 17 8.05228 17 7.5V4.88889C17 4.58591 16.8983 4.34171 16.7725 4.18895C16.6484 4.03828 16.5275 4 16.4444 4H5.55556C5.47249 4 5.35162 4.03828 5.22754 4.18895Z"/><path fill="currentColor" d="M6 7C6 6.44772 6.44772 6 7 6H11C11.5523 6 12 6.44772 12 7C12 7.55228 11.5523 8 11 8H7C6.44772 8 6 7.55228 6 7Z"/><path fill="currentColor" d="M6 11C6 10.4477 6.44772 10 7 10H14C14.5523 10 15 10.4477 15 11C15 11.5523 14.5523 12 14 12H7C6.44772 12 6 11.5523 6 11Z"/><path fill="currentColor" d="M6 15C6 14.4477 6.44772 14 7 14H11C11.5523 14 12 14.4477 12 15C12 15.5523 11.5523 16 11 16H7C6.44772 16 6 15.5523 6 15Z"/><path fill="currentColor" d="M21 18.31C21 17.61 20.71 16 18 16C17.39 16 17.09 15.86 17.02 15.79C17.01 15.78 17 15.77 17 15.69C17 15.6 17 15.4 17.63 15.38C17.76 15.38 17.78 15.38 17.8 15.38C17.83 15.38 17.86 15.38 17.95 15.38C17.97 15.38 17.99 15.38 18.01 15.38C18.44 15.38 19.34 15.37 19.76 15.47C20.29 15.6 20.84 15.28 20.97 14.74C21.1 14.2 20.78 13.66 20.24 13.53C19.89 13.44 19.45 13.4 19 13.39V13C19 12.45 18.55 12 18 12C17.45 12 17 12.45 17 13V13.44C15.77 13.66 15 14.5 15 15.69C15 16.28 15.21 16.81 15.61 17.21C16.13 17.72 16.95 18 18 18C19 18 19 18.24 19.01 18.32C18.97 18.37 18.73 18.53 18.13 18.6H17.84C17.27 18.6 16.91 18.6 16.13 18.51C15.58 18.44 15.08 18.83 15.01 19.38C14.94 19.93 15.33 20.43 15.88 20.5C16.35 20.56 16.7 20.59 17 20.6V21C17 21.55 17.45 22 18 22C18.55 22 19 21.55 19 21V20.47C20.79 20.02 21 18.84 21 18.31Z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path fill="currentColor" d="M4 7h9.17a3 3 0 0 0 5.66 0H20a1 1 0 1 0 0-2h-1.17a3 3 0 0 0-5.66 0H4a1 1 0 0 0 0 2Zm12-2a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM20 11h-9.17a3 3 0 0 0-5.66 0H4a1 1 0 1 0 0 2h1.17a3 3 0 0 0 5.66 0H20a1 1 0 1 0 0-2ZM8 13a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM20 17h-3.17a3 3 0 0 0-5.66 0H4a1 1 0 1 0 0 2h7.17a3 3 0 0 0 5.66 0H20a1 1 0 1 0 0-2Zm-6 2a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <span class="topbar__brand">operadora</span>
+  <button class="scenario-toggle" id="scenario-toggle" type="button" aria-expanded="false" aria-controls="scenario-panel">
+    <svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg> Cenários
+  </button>
+</header>
+
+<aside class="scenario-panel" id="scenario-panel" hidden aria-label="Cenários do protótipo">
+  <p class="scenario-panel__title">Cenários do protótipo</p>
+  <button type="button" data-scenario="inicial">Inicial, sem nada marcado</button>
+  <button type="button" data-scenario="debito">Débito e correio</button>
+  <button type="button" data-scenario="boleto">Boleto e e-mail</button>
+</aside>
+
+<main class="checkout">
+  <form class="step" id="step" novalidate autocomplete="off" aria-labelledby="step-title">
+    <div class="step__header">
+      <h1 class="step__title" id="step-title" tabindex="-1"><svg class="ico ico--24" aria-hidden="true"><use href="#i-bill"/></svg> Cadastre seu pagamento</h1>
+      <hr class="divider">
+    </div>
+
+    <div class="step__body" id="step-form">
+      <div class="question" role="group" aria-labelledby="q-pagamento">
+        <div class="question__head"><h2 class="question__title" id="q-pagamento">Como você quer pagar?</h2><button class="link question__link" type="button" data-todo="As regras ainda não foram desenhadas neste protótipo.">Consulte regras</button></div>
+        <div class="options">
+          <label class="option"><input type="radio" name="pagamento" value="debito"><span class="radio" aria-hidden="true"></span>
+            <span class="option__text"><span class="option__title">Débito em conta</span><span class="option__detail option__detail--benefit">R$ 5,00 de desconto por mês</span></span></label>
+          <label class="option"><input type="radio" name="pagamento" value="boleto"><span class="radio" aria-hidden="true"></span>
+            <span class="option__text"><span class="option__title">Boleto bancário</span><span class="option__detail">R$ 5,00 a mais por mês</span></span></label>
+        </div>
+        <div class="reveal" id="reveal-conta" inert><div class="reveal__inner"><div class="account">
+          <div class="field-wrap account__bank"><div class="field is-filled">
+            <label class="field__label" for="banco">Banco</label>
+            <select id="banco"><option value="">Selecionar</option><option>Banco Aurora</option><option>Banco Horizonte</option><option>Banco Litoral</option><option>Banco Serra</option></select>
+            <svg class="ico ico--24 field__icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </div></div>
+          <div class="field-wrap account__branch"><div class="field">
+            <label class="field__label" for="agencia">Agência (sem dígito)</label>
+            <input id="agencia" inputmode="numeric" maxlength="4" aria-describedby="agencia-erro">
+          </div><p class="field-error" id="agencia-erro" role="alert"></p></div>
+          <div class="account__number">
+            <div class="field-wrap"><div class="field"><label class="field__label" for="conta">Conta corrente</label><input id="conta" inputmode="numeric" maxlength="12"></div></div>
+            <div class="field-wrap"><div class="field"><label class="field__label" for="digito">Dígito</label><input id="digito" maxlength="1" autocapitalize="characters"></div></div>
+          </div>
+        </div></div></div>
+      </div>
+
+      <div class="question" role="group" aria-labelledby="q-dia">
+        <div class="question__head"><h2 class="question__title" id="q-dia">Qual dia de vencimento você prefere?</h2></div>
+        <div class="days" id="days"></div>
+      </div>
+
+      <div class="question" role="group" aria-labelledby="q-recebimento">
+        <div class="question__head"><h2 class="question__title" id="q-recebimento">Como você quer receber a fatura?</h2></div>
+        <div class="options">
+          <label class="option"><input type="radio" name="recebimento" value="email"><span class="radio" aria-hidden="true"></span>
+            <span class="option__text"><span class="option__title">Por e-mail</span><span class="option__detail option__detail--benefit">Sem custo adicional</span></span></label>
+          <label class="option"><input type="radio" name="recebimento" value="correio"><span class="radio" aria-hidden="true"></span>
+            <span class="option__text"><span class="option__title">Por correio</span><span class="option__detail">R$ 5,00 a mais por mês</span></span></label>
+        </div>
+        <div class="reveal" id="reveal-endereco" inert><div class="reveal__inner"><div class="box">
+          <p class="box__title">Entrega no endereço de instalação</p>
+          <p class="box__text">Rua das Flores, 100, Centro - Cidade Exemplo - 00000-000</p>
+          <button class="link" type="button" data-todo="A troca de endereço ainda não foi desenhada neste protótipo.">Usar outro endereço</button>
+        </div></div></div>
+      </div>
+
+      <div class="reveal reveal--block" id="reveal-faturas" inert><div class="reveal__inner"><section class="box" aria-labelledby="faturas-titulo">
+        <h2 class="box__title box__title--strong" id="faturas-titulo">Suas próximas 3 faturas</h2>
+        <dl class="bills">
+          <div><dt>Mês 05</dt><dd>Proporcional*</dd></div>
+          <div><dt>Mês 06</dt><dd>R$ 99,90</dd></div>
+          <div><dt>Mês 07</dt><dd>R$ 99,90</dd></div>
+        </dl>
+        <p class="box__text box__text--note">Considera plano, taxas e compras extras, se houver. *Valor proporcional ao tempo entre a data de instalação e a data de vencimento.</p>
+      </section></div></div>
+    </div>
+
+    <div class="step__summary" id="step-summary" hidden>
+      <dl class="summary">
+        <div><dt>Forma de pagamento</dt><dd id="sum-pagamento"></dd></div>
+        <div><dt>Vencimento</dt><dd id="sum-dia"></dd></div>
+        <div><dt>Recebimento da fatura</dt><dd id="sum-recebimento"></dd></div>
+      </dl>
+      <button class="link" type="button" id="editar">Editar</button>
+    </div>
+  </form>
+
+  <button class="btn btn--primary" id="avancar" type="submit" form="step" disabled>Avançar</button>
+</main>
+
+<footer class="note">Protótipo de design · dados e marcas fictícios</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
