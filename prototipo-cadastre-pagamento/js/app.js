@@ -5,14 +5,15 @@
     inicial: {},
     debito: { pagamento: 'debito', dia: '20', recebimento: 'correio' },
     boleto: { pagamento: 'boleto', dia: '20', recebimento: 'email' },
-    'outro-email': { pagamento: 'boleto', dia: '20', recebimento: 'email' },
+    'editar-email': { pagamento: 'boleto', dia: '20', recebimento: 'email' },
   };
   const $ = (id) => document.getElementById(id);
   const form = $('step');
   const banco = $('banco'), agencia = $('agencia'), conta = $('conta'), digito = $('digito');
   const inputs = [agencia, conta, digito];
   const email = $('email'), EMAIL_DADOS = 'nome@exemplo.com'; // vem da etapa de dados pessoais
-  let outroEmail = false;
+  const EMAIL_ERRO = 'Digite um e-mail completo, como nome@exemplo.com.';
+  let emailFatura = EMAIL_DADOS, editando = false;
 
   $('days').innerHTML = DIAS.map((d) =>
     `<label class="option option--day"><input type="radio" name="dia" value="${d}"><span class="radio" aria-hidden="true"></span><span class="option__title">Dia ${d}</span></label>`).join('');
@@ -34,7 +35,7 @@
     return Boolean(banco.value) && agencia.value.length === 4 && conta.value.length > 0 && digito.value.length === 1;
   }
 
-  const emailValido = () => !outroEmail || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+  const emailValido = () => !editando || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
 
   function update() {
     const pagamento = value('pagamento'), dia = value('dia'), recebimento = value('recebimento');
@@ -64,21 +65,36 @@
   });
   email.addEventListener('input', () => { syncLabel(email); setError(email, ''); update(); });
   email.addEventListener('blur', () => {
-    if (outroEmail && email.value && !emailValido()) setError(email, 'Digite um e-mail completo, como nome@exemplo.com.');
+    if (editando && !emailValido()) setError(email, EMAIL_ERRO);
   });
 
-  /* ---------- E-mail da fatura: o dos dados pessoais ou outro ---------- */
-  function usarOutroEmail(on) {
-    outroEmail = on;
-    $('email-titulo').textContent = on ? 'Envio para outro e-mail' : 'Envio para o seu e-mail';
-    $('email-atual').hidden = on;
+  /* ---------- E-mail da fatura: vem dos dados pessoais, com Editar ao lado ---------- */
+  function editarEmail(on) {
+    editando = on;
+    $('email-leitura').hidden = on;
     $('email-campo').hidden = !on;
-    $('email-trocar').textContent = on ? 'Usar o e-mail dos dados pessoais' : 'Usar outro e-mail';
+    $('email-acao').textContent = on ? 'Salvar' : 'Editar';
+    $('email-acao').setAttribute('aria-label', `${on ? 'Salvar' : 'Editar'} e-mail da fatura`);
+    $('email-atual').textContent = emailFatura;
+    if (on) { email.value = emailFatura; syncLabel(email); }
     setError(email, '');
     update();
   }
-  $('email-trocar').addEventListener('mousedown', (e) => e.preventDefault()); // não acusar erro ao desistir da troca
-  $('email-trocar').addEventListener('click', () => { usarOutroEmail(!outroEmail); if (outroEmail) email.focus(); });
+  function salvarEmail() {
+    if (!emailValido()) return false;
+    emailFatura = email.value.trim();
+    editarEmail(false);
+    return true;
+  }
+  $('email-acao').addEventListener('click', () => {
+    if (!editando) { editarEmail(true); email.focus(); }
+    else if (salvarEmail()) $('email-acao').focus();
+    else { setError(email, EMAIL_ERRO); email.focus(); }
+  });
+  email.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); $('email-acao').click(); }
+    if (e.key === 'Escape') { editarEmail(false); $('email-acao').focus(); }
+  });
   form.addEventListener('change', update);
 
   /* ---------- Avançar e editar ---------- */
@@ -87,13 +103,13 @@
     $('step-summary').hidden = !done;
     $('avancar').hidden = done;
   }
-  $('email-atual').textContent = EMAIL_DADOS;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if ($('avancar').disabled || $('avancar').hidden) return;
+    if (value('recebimento') === 'email' && editando) salvarEmail(); // Avançar também salva
     $('sum-pagamento').textContent = value('pagamento') === 'debito' ? `Débito em conta, ${banco.value}` : 'Boleto bancário';
     $('sum-dia').textContent = `Dia ${value('dia')}`;
-    $('sum-recebimento').textContent = value('recebimento') === 'email' ? `Por e-mail, ${outroEmail ? email.value.trim() : EMAIL_DADOS}` : 'Por correio';
+    $('sum-recebimento').textContent = value('recebimento') === 'email' ? `Por e-mail, ${emailFatura}` : 'Por correio';
     showSummary(true);
     $('step-title').focus();
     window.scrollTo({ top: 0 });
@@ -117,7 +133,8 @@
     form.reset();
     [...inputs, email].forEach(syncLabel);
     setError(agencia, '');
-    usarOutroEmail(name === 'outro-email');
+    emailFatura = EMAIL_DADOS;
+    editarEmail(name === 'editar-email');
     Object.entries(s).forEach(([k, v]) => { form.querySelector(`input[name="${k}"][value="${v}"]`).checked = true; });
     panel.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scenario === name)));
     showSummary(false);

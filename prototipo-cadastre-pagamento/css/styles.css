@@ -52,7 +52,7 @@ input:checked + .radio::after { transform: none; }
 .reveal__inner { min-height: 0; overflow: hidden; }
 .reveal.is-open { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
 .reveal .account, .reveal .box { margin-top: 12px; }
-.reveal--block .box { margin-top: 32px; }
+.reveal--block .divider, .reveal--block .box { margin-top: 32px; }
 .reveal.is-open.is-settled .reveal__inner { overflow: visible; }
 
 /* ---------- Campos ---------- */
@@ -75,7 +75,15 @@ input:checked + .radio::after { transform: none; }
 .box__title { margin: 0; font-size: 16px; font-weight: 500; }
 .box__title--strong { font-weight: 700; }
 .box__text { margin: 0; font-size: 14px; color: var(--color-neutral-dark); }
-.box__text, .summary dd { overflow-wrap: anywhere; }
+.info { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
+.info__text { display: grid; gap: 8px; }
+.info__text.field-wrap { gap: 0; }
+.info__label, .info__value { margin: 0; font-size: 16px; }
+.info__label { color: var(--color-neutral-dark); }
+.link--action { align-self: start; color: var(--color-brand-primary-medium); text-decoration: none; }
+.link--action:hover { text-decoration: underline; }
+.field-wrap:not([hidden]) + .link--action { margin-top: 13px; } /* centraliza com o campo de 46px */
+.info__value, .box__text, .summary dd { overflow-wrap: anywhere; }
 .box__text--note { font-size: 12px; margin-top: 4px; }
 .bills { margin: 4px 0 0; display: grid; gap: 8px; }
 .bills > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
@@ -116,7 +124,6 @@ input:checked + .radio::after { transform: none; }
   .bills { grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .bills > div { display: grid; justify-content: start; gap: 4px; }
   .box__text--note { font-size: 14px; }
-  .box__field { width: 396px; max-width: 100%; }
   .summary { grid-template-columns: repeat(3, 1fr); }
   .btn { justify-self: end; min-width: 200px; }
 }
